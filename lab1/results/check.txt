@@ -1,0 +1,27 @@
+OK   HTTP -> HTTPS 301
+OK   / 200 text/html
+OK   /style.css 200 text/css
+OK   /script.js 200 application/javascript
+OK   /docs/ 200 text/html
+OK   /nonexistent 404 text/html
+OK   /admin 401 Basic
+OK   info.localhost 200
+OK   info.localhost/api/health 404
+OK   unknown.localhost 404
+OK   /api/health 200 gamelog-18001
+OK   /api/health 200 gamelog-18002
+OK   /api/health 200 gamelog-18001
+OK   /api/health 200 gamelog-18002
+OK   /api/health 200 gamelog-18001
+OK   /api/health 200 gamelog-18002
+OK   load balancing
+OK   limit_req {200: 10, 429: 10}
+
+OK   18001 offline
+OK   /api/health 200 gamelog-18002
+OK   /api/health 200 gamelog-18002
+OK   /api/health 200 gamelog-18002
+OK   /api/health 200 gamelog-18002
+OK   /api/health 200 gamelog-18002
+OK   /api/health 200 gamelog-18002
+OK   failover

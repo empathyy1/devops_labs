@@ -1,0 +1,5 @@
+local/
+logs/
+temp/
+*.key
+.htpasswd
