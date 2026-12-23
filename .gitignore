@@ -1,0 +1,23 @@
+# Локальные настройки
+.env
+.env.*
+!.env.example
+
+# Окружение и кэш Python
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+
+# Временные файлы и редакторы
+*.log
+*.tmp
+*.swp
+*~
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
