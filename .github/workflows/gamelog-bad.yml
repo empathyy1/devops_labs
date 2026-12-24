@@ -1,0 +1,28 @@
+name: GameLog - naive pipeline
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [lab3-naive]
+
+permissions:
+  contents: read
+
+jobs:
+  demo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      # Без тестов, без кеша, без сканирования. Только временный стенд.
+      - name: Build and start
+        run: |
+          docker build --no-cache -f lab2/Dockerfile.bad -t gamelog:latest .
+          export GAMELOG_DB_PASSWORD="$(openssl rand -hex 24)"
+          docker compose -p naive -f lab2/docker-compose.yml up -d --wait db
+          docker run -d --name naive-api --network naive_storage \
+            -e PGHOST=db -e PGDATABASE=gamelog -e PGUSER=gamelog \
+            -e PGPASSWORD="$GAMELOG_DB_PASSWORD" gamelog:latest
+          docker ps

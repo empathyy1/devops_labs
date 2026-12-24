@@ -1,0 +1,9 @@
+# Дополнение к lab2/docker-compose.yml. Используем отдельный проект и том.
+services:
+  frontend:
+    ports: !override
+      - "127.0.0.1:8083:80"
+  backend:
+    image: ${GAMELOG_IMAGE:?Set GAMELOG_IMAGE to the published image}
+  db:
+    image: postgres:17.12-alpine
