@@ -45,9 +45,11 @@ jobs:
     needs: tests
     runs-on: ubuntu-24.04
     timeout-minutes: 25
+    env:
+      IMAGE_VARIANT: full
     permissions:
       contents: read
-      packages: write
+      packages: read
     outputs:
       image: ${{ steps.publish.outputs.image }}
     steps:
@@ -55,6 +57,19 @@ jobs:
         with:
           persist-credentials: false
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - name: Prepare full Python image for comparison
+        if: env.IMAGE_VARIANT == 'full'
+        shell: python
+        run: |
+          from pathlib import Path
+          path = Path("lab2/Dockerfile")
+          source = path.read_text(encoding="utf-8")
+          slim = "python:3.13.18-slim-bookworm"
+          full = "python:3.13.18-bookworm"
+          if source.count(slim) != 2:
+              raise SystemExit("Check the two FROM lines in lab2/Dockerfile")
+          path.write_text(source.replace(slim, full), encoding="utf-8")
+          print("Builder and runtime:", full)
       - name: Build API from lab 2
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
@@ -74,6 +89,7 @@ jobs:
           python3 lab3/check_scan.py "$RUNNER_TEMP/scan/results.json"
       - name: Push the scanned image to GHCR
         id: publish
+        if: env.IMAGE_VARIANT == 'slim'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -86,6 +102,7 @@ jobs:
   deploy:
     name: 3. Deploy and check health
     needs: package
+    if: needs.package.outputs.image != ''
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:

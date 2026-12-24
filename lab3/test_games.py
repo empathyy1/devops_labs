@@ -10,7 +10,7 @@ from lab0.backend.models import GameInput
 class GameInputTests(unittest.TestCase):
     def test_title_is_trimmed(self):
         game = GameInput(title="  Elden Ring  ", status="playing")
-        self.assertEqual(game.title, "  Elden Ring  ")
+        self.assertEqual(game.title, "Elden Ring")
 
     def test_blank_title_is_rejected(self):
         with self.assertRaises(ValidationError):
