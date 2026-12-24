@@ -1,0 +1,53 @@
+name: gamelog-lab2
+
+services:
+  frontend:
+    image: nginx:1.31.11-alpine
+    ports:
+      - "127.0.0.1:8080:80"
+    volumes:
+      - ../lab0/frontend:/usr/share/nginx/html:ro
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    networks: [web]
+    depends_on:
+      backend:
+        condition: service_healthy
+
+  backend:
+    build:
+      context: ..
+      dockerfile: lab2/Dockerfile
+    image: gamelog-backend:good
+    environment:
+      PGHOST: db
+      PGPORT: "5432"
+      PGDATABASE: gamelog
+      PGUSER: gamelog
+      PGPASSWORD: ${GAMELOG_DB_PASSWORD:?Set GAMELOG_DB_PASSWORD in lab2/.env}
+    networks: [web, storage]
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: gamelog
+      POSTGRES_USER: gamelog
+      POSTGRES_PASSWORD: ${GAMELOG_DB_PASSWORD:?Set GAMELOG_DB_PASSWORD in lab2/.env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks: [storage]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "gamelog", "-d", "gamelog"]
+      interval: 3s
+      timeout: 3s
+      retries: 15
+
+networks:
+  web:
+  storage:
+    internal: true
+
+volumes:
+  pgdata:

@@ -1,0 +1,4 @@
+# Для сборки API нужны только модули Python и список зависимостей.
+**
+!lab0/backend/*.py
+!lab0/backend/requirements.txt

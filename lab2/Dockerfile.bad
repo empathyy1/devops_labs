@@ -1,0 +1,13 @@
+# Намеренно неудачный пример. Полный образ, версия патча меняется.
+FROM python:3.13
+WORKDIR /app
+
+# StaticFiles в lab0 проверяет наличие каталога даже в режиме API.
+RUN mkdir frontend
+
+# Из-за такого порядка любая правка кода сбрасывает кеш установки.
+COPY lab0/backend/*.py lab0/backend/requirements.txt ./backend/
+RUN pip install -r backend/requirements.txt
+
+# pip оставляет кеш, а процесс работает от root.
+CMD ["python", "-m", "uvicorn", "backend.main:app", "--host", "0.0.0.0", "--port", "8000"]
