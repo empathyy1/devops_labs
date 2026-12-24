@@ -45,11 +45,9 @@ jobs:
     needs: tests
     runs-on: ubuntu-24.04
     timeout-minutes: 25
-    env:
-      IMAGE_VARIANT: full
     permissions:
       contents: read
-      packages: read
+      packages: write
     outputs:
       image: ${{ steps.publish.outputs.image }}
     steps:
@@ -57,24 +55,14 @@ jobs:
         with:
           persist-credentials: false
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
-      - name: Prepare full Python image for comparison
-        if: env.IMAGE_VARIANT == 'full'
-        shell: python
-        run: |
-          from pathlib import Path
-          path = Path("lab2/Dockerfile")
-          source = path.read_text(encoding="utf-8")
-          slim = "python:3.13.18-slim-bookworm"
-          full = "python:3.13.18-bookworm"
-          if source.count(slim) != 2:
-              raise SystemExit("Check the two FROM lines in lab2/Dockerfile")
-          path.write_text(source.replace(slim, full), encoding="utf-8")
-          print("Builder and runtime:", full)
       - name: Build API from lab 2
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
           file: lab2/Dockerfile
+          build-args: PYTHON_BASE=python:3.13.18-alpine3.24
+          labels: org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+          pull: true
           load: true
           tags: gamelog:${{ github.sha }}
           cache-from: type=gha,scope=gamelog
@@ -89,7 +77,6 @@ jobs:
           python3 lab3/check_scan.py "$RUNNER_TEMP/scan/results.json"
       - name: Push the scanned image to GHCR
         id: publish
-        if: env.IMAGE_VARIANT == 'slim'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -127,7 +114,11 @@ jobs:
           docker compose ps
       - name: Verify GameLog through nginx
         run: |
-          curl -fsSi --retry 5 --retry-connrefused http://127.0.0.1:8083/api/health
+          echo "Deployed: $GAMELOG_IMAGE"
+          curl -fsS --retry 5 --retry-connrefused --max-time 10 \
+            -D - -o "$RUNNER_TEMP/health.json" http://127.0.0.1:8083/api/health
+          cat "$RUNNER_TEMP/health.json"
           echo
+          jq -e '.status == "ok"' "$RUNNER_TEMP/health.json" > /dev/null
           curl -fsS http://127.0.0.1:8083/api/games
           echo
