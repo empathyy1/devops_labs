@@ -7,5 +7,6 @@
 | [№ 0. Собственный сервис](./lab0/) | GameLog — библиотека видеоигр на FastAPI и PostgreSQL |
 | [№ 1. Балансировка запросов в nginx](./lab1/) | HTTPS, виртуальные хосты, ограничение запросов и переключение между двумя экземплярами GameLog |
 | [№ 2. Docker](./lab2/) | Сравнение образов API, запуск GameLog через Compose, сохранение данных и изоляция сетей |
+| [№ 3. CI/CD](./lab3/) | GitHub Actions, проверка образа через Trivy, публикация в GHCR и деплой GameLog |
 
 [Запуск GameLog](./lab0/README.md#запуск) · [Скриншот приложения](./lab0/screenshots/gamelog.jpg) · [Проверки nginx](./lab1/checks.md)
